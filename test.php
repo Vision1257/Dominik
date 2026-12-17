@@ -1,79 +1,73 @@
+<!DOCTYPE html>
+<!-- saved from url=(0102)https://lernplattform.bycs.de/pluginfile.php/114824092/mod_resource/content/1/26_formular_umfrage.html -->
 <html>
+
 <head>
-    <title>Musikdatenbank</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <title>Übung Kapitel 9</title>
 </head>
+
 <body>
 
-<h3>Meine Musik</h3>
 
-<?php
+    <h1>Umfrage mit Gewinnspiel</h1>
+    <p>Wir freuen uns, dass Sie an unserer kleinen Umfrage zu unserer Webseite teilnehmen! Unter allen Teilnehmern verlosen wir drei Präsentkörbe.</p>
+    <form action="<?php echo $_SERVER['SCRIPT_NAME']; ?>" method="POST">
+        <p>Vorname und Nachname <input name="name"></p>
+        <p>Straße <input name="strasse"></p>
+        <p>PLZ und Ort <input name="ort"></p>
+        <p><strong>Bitte wählen Sie die Antwort aus, die für Sie am ehesten zutrifft:</strong></p>
+        <p style="background-color: #bebebe">
+            Wie gefüllt Ihnen unser Internetangebot?<br>
+            <input type="radio" name="auf" value="1"> sehr gut<br>
+            <input type="radio" name="auf" value="2"> gut<br>
+            <input type="radio" name="auf" value="3"> nicht so gut<br>
+            <input type="radio" name="auf" value="4"> gar nicht
+        </p>
+        <p style="background-color: #cccccc">
+            Wie beurteilen Sie den Informationsgehalt unserer Webseite?<br>
+            <input type="radio" name="info" value="1"> sehr informativ<br>
+            <input type="radio" name="info" value="2"> die eine oder andere Information fehlt<br>
+            <input type="radio" name="info" value="3"> es fehlen sehr viele wichtige Informationen
+        </p>
+        <p style="background-color: #ededed">
+            Wie kommen Sie mit dem Bestellsystem zurecht?<br>
+            <input type="radio" name="system" value="1"> sehr gut<br>
+            <input type="radio" name="system" value="2"> gut<br>
+            <input type="radio" name="system" value="3"> nicht besonders gut<br>
+            <input type="radio" name="system" value="4"> gar nicht
+        </p>
+        <p>Möchten Sie uns noch etwas mitteilen? <input type="text" size="50" name="mitteilung"></p>
+        <p><input type="submit" name="absenden" value="Absenden"></p>
 
-$datensatz[] = array("Brave new world", "Iron Maiden", "6:19", "Brave new world");
-$datensatz[] = array("Tasty Pudding", "Miles Davis", "3:22", "Giant Of Jazz");
-$datensatz[] = array("Thought I Knew", "Patrice", "3:28", "How do You Call it?");
-$datensatz[] = array("We will rock you", "Queen", "3:02", "God Save The Queen");
-$datensatz[] = array("It's only love", "Simply Red", "3:52", "Greatest Hits");
-$datensatz[] = array("Jericho", "Sportfreunde Stiller", "3:31", "So wie einst Real Madrid");
+     <?php
+if (isset($_POST["absenden"])) {
 
-// Buttons
+    $name       = $_POST["name"];
+    $strasse    = $_POST["strasse"];
+    $ort        = $_POST["ort"];
+    $auf        = $_POST["auf"];
+    $info       = $_POST["info"];
+    $system     = $_POST["system"];
+    $mitteilung = $_POST["mitteilung"];
+
+    $zeile = "$name;$strasse;$ort;$auf;$info;$system;$mitteilung\n";
+
+    $datei = fopen("umfrage.csv", "a");
+
+    fwrite($datei, $zeile);
+
+    fclose($datei);
+
+    echo "<p>Vielen Dank! Ihre Daten wurden gespeichert.</p>";
+}
 ?>
 
-<form method="GET">
-    <button type="submit" name="sort" value="0">Nach Titel sortieren</button>
-    <button type="submit" name="sort" value="1">Nach Interpret sortieren</button>
-    <button type="submit" name="sort" value="2">Nach Dauer sortieren</button>
-    <button type="submit" name="sort" value="3">Nach Album sortieren</button>
-</form>
 
-<?php
 
-// Gewählte Sortierspalte
-$sortierSpalte = isset($_GET["sort"]) ? (int)$_GET["sort"] : -1;
-
-// Sortieren
-if ($sortierSpalte >= 0 && $sortierSpalte <= 3) {
-
-    $sortierSpaltenArr = array();
-
-    foreach ($datensatz as $zeile) {
-        $sortierSpaltenArr[] = strtolower($zeile[$sortierSpalte]);
-    }
-
-    array_multisort($sortierSpaltenArr, SORT_ASC, $datensatz);
-}
-
-// Tabelle ausgeben
-
-echo "<table border='1'>";
-
-echo "<tr>
-    <th>Nr.</th>
-    <th>Titel</th>
-    <th>Interpret</th>
-    <th>Dauer</th>
-    <th>Album</th>
-</tr>";
-
-$nr = 1;
-
-foreach ($datensatz as $zeile) {
-
-    list($titel, $interpret, $dauer, $album) = $zeile;
-
-    echo "<tr align='center'>
-        <td>$nr</td>
-        <td>$titel</td>
-        <td>$interpret</td>
-        <td>$dauer</td>
-        <td>$album</td>
-    </tr>";
-
-    $nr++;
-}
-
-echo "</table>";
-
-?>
+    </form>
 
 </body>
+
 </html>
