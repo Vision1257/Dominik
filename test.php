@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- saved from url=(0102)https://lernplattform.bycs.de/pluginfile.php/114824092/mod_resource/content/1/26_formular_umfrage.html -->
 <html>
 
 <head>
@@ -9,11 +8,10 @@
 </head>
 
 <body>
-
-
     <h1>Umfrage mit Gewinnspiel</h1>
-    <p>Wir freuen uns, dass Sie an unserer kleinen Umfrage zu unserer Webseite teilnehmen! Unter allen Teilnehmern verlosen wir drei Präsentkörbe.</p>
-    <form action="<?php echo $_SERVER['SCRIPT_NAME']; ?>" method="POST">
+    <p>Wir freuen uns, dass Sie an unserer kleinen Umfrage zu unserer Webseite teilnehmen! Unter allen Teilnehmern
+        verlosen wir drei Präsentkörbe.</p>
+    <form action=<?php echo $_SERVER['SCRIPT_NAME'] ?> method="post">
         <p>Vorname und Nachname <input name="name"></p>
         <p>Straße <input name="strasse"></p>
         <p>PLZ und Ort <input name="ort"></p>
@@ -39,35 +37,90 @@
             <input type="radio" name="system" value="4"> gar nicht
         </p>
         <p>Möchten Sie uns noch etwas mitteilen? <input type="text" size="50" name="mitteilung"></p>
+        <p><input type="submit" name="alle" value="Alle Bewertungen ausgeben"></p>
+        <p><input type="submit" name="letzter" value="Letzte Bewertungen ausgeben"></p>
+        <p><input type="submit" name="löschen" value="Letzte Bewertungen löschen"></p>
         <p><input type="submit" name="absenden" value="Absenden"></p>
 
-     <?php
-if (isset($_POST["absenden"])) {
-
-    $name       = $_POST["name"];
-    $strasse    = $_POST["strasse"];
-    $ort        = $_POST["ort"];
-    $auf        = $_POST["auf"];
-    $info       = $_POST["info"];
-    $system     = $_POST["system"];
-    $mitteilung = $_POST["mitteilung"];
-
-    $zeile = "$name;$strasse;$ort;$auf;$info;$system;$mitteilung\n";
-
-    $datei = fopen("umfrage.csv", "a");
-
-    fwrite($datei, $zeile);
-
-    fclose($datei);
-
-    echo "<p>Vielen Dank! Ihre Daten wurden gespeichert.</p>";
-}
-?>
-
-
-
     </form>
+
 
 </body>
 
 </html>
+
+<?php
+
+if (isset($_POST['absenden'])) {
+    $name = $_POST['name'];
+    $strasse = $_POST['strasse'];
+    $PLZ = $_POST['ort'];
+    $Angebot = $_POST["auf"];
+    $Info = $_POST["info"];
+    $Bestellsystem = $_POST["system"];
+
+
+
+    $file = fopen("test.csv", "a");
+    $daten = array(
+        $name,
+        $strasse,
+        $PLZ,
+        $Angebot,
+        $Info,
+        $Bestellsystem,
+        $Mitteilung
+    );
+    fputcsv($file, $daten, ";");
+    fclose($file);
+}
+
+if (isset($_POST["alle"])) {
+    $file = fopen("test.csv", "r");
+    while (($daten = fgetcsv($file, 1000, ";")) !== false) {
+        echo implode(" | ", $daten) . "<br>";
+    }
+    fclose($file);
+
+}
+
+if (isset($_POST["letzter"])) {
+
+    $file = fopen("test.csv", "r");
+
+    while (($daten = fgetcsv($file, 1000, ";")) !== false) {
+        $letzte = $daten;
+    }
+
+    fclose($file);
+
+    echo implode(" | ", $letzte);
+
+}
+
+if (isset($_POST["löschen"])) {
+
+    $file = fopen("test.csv", "r");
+
+    $alleDaten = array();
+
+    while (($daten = fgetcsv($file, 1000, ";")) !== false) {
+        $alleDaten[] = $daten;
+    }
+
+    fclose($file);
+
+    array_pop($alleDaten);
+
+    $file = fopen("test.csv", "w");
+
+    foreach ($alleDaten as $zeile) {
+        fputcsv($file, $zeile, ";");
+    }
+
+    fclose($file);
+
+   
+}
+
+?>
